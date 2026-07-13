@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Notelac — Data Depository</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <img class="brand-logo" src="https://res.cloudinary.com/dzxwwl9ju/image/upload/v1781511075/Notelac_Logo_256_X_87_7_kn4fe0.png" alt="Notelac">
+        <span class="brand-sub">Data Depository Tool</span>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item is-active" href="#" data-nav="dashboard" data-title="Dashboard" data-sub="Overview · Activity · Quick actions"><i data-lucide="home"></i><span>Dashboard</span></a>
+        <a class="nav-item" href="#" data-nav="depository" data-title="Data Depository" data-sub="Search · Filter · Preview · Export"><i data-lucide="folder-open"></i><span>Data Depository</span></a>
+        <a class="nav-item" href="#" data-nav="import" data-title="Import Data" data-sub="Upload · Map fields · Review"><i data-lucide="upload"></i><span>Import Data</span></a>
+        <a class="nav-item" href="#" data-nav="export-history" data-title="Export History" data-sub="Track and re-download past exports"><i data-lucide="download"></i><span>Export History</span></a>
+        <a class="nav-item" href="#" data-nav="saved-filters" data-title="Saved Filters" data-sub="Reusable filter presets"><i data-lucide="bookmark"></i><span>Saved Filters</span></a>
+        <a class="nav-item" href="#" data-nav="users" data-title="User Management" data-sub="Team members, roles & access"><i data-lucide="users"></i><span>User Management</span></a>
+        <a class="nav-item" href="#" data-nav="reports" data-title="Reports" data-sub="Insights across events & registrations"><i data-lucide="bar-chart-3"></i><span>Reports</span></a>
+        <a class="nav-item" href="#" data-nav="settings" data-title="Settings" data-sub="Profile, organization & security"><i data-lucide="settings"></i><span>Settings</span></a>
+        <a class="nav-item" href="#" data-nav="help" data-title="Help & Support" data-sub="Guides, FAQs and contact"><i data-lucide="circle-help"></i><span>Help</span></a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="live-pill" title="Live timing sync active">
+        <span class="pulse-dot"></span>
+        <span>Timing feed live</span>
+      </div>
+      <div class="user-card">
+        <div class="user-avatar">SM</div>
+        <div class="user-meta">
+          <span class="user-name">Suraj Moon</span>
+          <span class="user-role">Race Ops Admin</span>
+        </div>
+        <button class="icon-btn" title="Log out"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSub">Overview · Activity · Quick actions</p>
+      </div>
+      <div class="header-right">
+        <div class="global-search">
+          <i data-lucide="search"></i>
+          <input type="text" placeholder="Search across all events, bibs, RFID tags…" id="globalSearch">
+          <kbd>⌘K</kbd>
+        </div>
+        <button class="icon-btn" title="Notifications"><i data-lucide="bell"></i><span class="badge-dot"></span></button>
+        <button class="icon-btn" id="refreshBtn" title="Refresh data"><i data-lucide="refresh-cw"></i></button>
+        <button class="btn btn-primary" id="headerExportBtn"><i data-lucide="download"></i>Export</button>
+        <div class="avatar-sm">SM</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===================== DASHBOARD PAGE ===================== -->
+      <div class="page-view" data-page="dashboard" id="page-dashboard"></div>
+
+      <!-- ===================== IMPORT DATA PAGE ===================== -->
+      <div class="page-view" data-page="import" id="page-import" style="display:none"></div>
+
+      <!-- ===================== EXPORT HISTORY PAGE ===================== -->
+      <div class="page-view" data-page="export-history" id="page-export-history" style="display:none"></div>
+
+      <!-- ===================== SAVED FILTERS PAGE ===================== -->
+      <div class="page-view" data-page="saved-filters" id="page-saved-filters" style="display:none"></div>
+
+      <!-- ===================== USER MANAGEMENT PAGE ===================== -->
+      <div class="page-view" data-page="users" id="page-users" style="display:none"></div>
+
+      <!-- ===================== REPORTS PAGE ===================== -->
+      <div class="page-view" data-page="reports" id="page-reports" style="display:none"></div>
+
+      <!-- ===================== SETTINGS PAGE ===================== -->
+      <div class="page-view" data-page="settings" id="page-settings" style="display:none"></div>
+
+      <!-- ===================== HELP PAGE ===================== -->
+      <div class="page-view" data-page="help" id="page-help" style="display:none"></div>
+
+      <!-- ===================== DATA DEPOSITORY PAGE ===================== -->
+      <div class="page-view" data-page="depository" id="page-depository" style="display:none">
+
+      <!-- Stat cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon icon-blue"><i data-lucide="users"></i></div>
+            <svg class="trend" viewBox="0 0 80 28"><polyline points="0,20 12,18 24,14 36,16 48,9 60,11 72,4" /></svg>
+          </div>
+          <div class="stat-number" data-count="248562">0</div>
+          <div class="stat-label">Total Participants</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon icon-amber"><i data-lucide="user-plus"></i></div>
+            <svg class="trend" viewBox="0 0 80 28"><polyline points="0,22 12,20 24,21 36,15 48,17 60,8 72,10" /></svg>
+          </div>
+          <div class="stat-number" data-count="1286">0</div>
+          <div class="stat-label">Today's Registrations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon icon-green"><i data-lucide="flag"></i></div>
+            <svg class="trend" viewBox="0 0 80 28"><polyline points="0,18 12,19 24,12 36,14 48,10 60,13 72,7" /></svg>
+          </div>
+          <div class="stat-number" data-count="32">0</div>
+          <div class="stat-label">Events</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon icon-violet"><i data-lucide="map-pin"></i></div>
+            <svg class="trend" viewBox="0 0 80 28"><polyline points="0,16 12,17 24,15 36,11 48,13 60,9 72,12" /></svg>
+          </div>
+          <div class="stat-number" data-count="86">0</div>
+          <div class="stat-label">Cities</div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="card filters-card">
+        <div class="card-header">
+          <div>
+            <h2>Smart Filters</h2>
+            <p class="muted">Narrow the depository down to exactly the records you need</p>
+          </div>
+          <button class="link-btn" id="toggleAllFilters"><i data-lucide="sliders-horizontal"></i>All fields</button>
+        </div>
+
+        <div class="filters-grid" id="filtersGrid">
+          <!-- populated by JS, primary fields hardcoded below for no-JS fallback structure -->
+        </div>
+
+        <div class="filters-actions">
+          <button class="btn btn-primary" id="searchDataBtn"><i data-lucide="search"></i>Search Data</button>
+          <button class="btn btn-ghost" id="resetFiltersBtn"><i data-lucide="rotate-ccw"></i>Reset</button>
+          <button class="btn btn-ghost" id="saveFilterBtn"><i data-lucide="bookmark-plus"></i>Save Filter</button>
+          <button class="btn btn-ghost" id="exportCurrentBtn"><i data-lucide="file-down"></i>Export Current Filter</button>
+        </div>
+
+        <div class="chips-row" id="chipsRow"></div>
+      </section>
+
+      <!-- Results table -->
+      <section class="card table-card">
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <span class="record-count"><strong id="recordCount">0</strong> records</span>
+            <span class="dot-sep">·</span>
+            <span class="selection-count" id="selectionCount">0 selected</span>
+          </div>
+          <div class="toolbar-right">
+            <div class="table-search">
+              <i data-lucide="search"></i>
+              <input type="text" id="tableSearch" placeholder="Search within table…">
+            </div>
+            <button class="icon-btn" id="tableRefreshBtn" title="Refresh"><i data-lucide="refresh-cw"></i></button>
+            <button class="icon-btn" id="columnSettingsBtn" title="Column settings"><i data-lucide="columns-3"></i></button>
+            <div class="density-toggle" id="densityToggle">
+              <button class="density-opt is-active" data-density="comfortable" title="Comfortable"><i data-lucide="rows-3"></i></button>
+              <button class="density-opt" data-density="compact" title="Compact"><i data-lucide="rows-4"></i></button>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="tableExportBtn"><i data-lucide="download"></i>Export</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table id="dataTable">
+            <thead>
+              <tr id="tableHeadRow">
+                <th class="col-check"><input type="checkbox" id="selectAll"></th>
+                <th data-col="name">Participant Name</th>
+                <th data-col="bib">Bib No.</th>
+                <th data-col="phone">Phone</th>
+                <th data-col="email">Email</th>
+                <th data-col="gender">Gender</th>
+                <th data-col="age">Age</th>
+                <th data-col="category">Category</th>
+                <th data-col="distance">Distance</th>
+                <th data-col="city">City</th>
+                <th data-col="state">State</th>
+                <th data-col="rfid">RFID</th>
+                <th data-col="regDate">Reg. Date</th>
+                <th data-col="payment">Payment</th>
+                <th data-col="status">Status</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span id="pageInfo">Showing 1–25</span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </section>
+
+      <!-- Export Builder -->
+      <section class="card export-card">
+        <div class="card-header">
+          <div>
+            <h2>Customize Export</h2>
+            <p class="muted">Choose which fields appear in your Excel export, reorder, then preview</p>
+          </div>
+          <div class="export-field-actions">
+            <input type="text" id="fieldSearch" placeholder="Search fields…" class="field-search-input">
+            <button class="link-btn" id="selectAllFields">Select All</button>
+            <button class="link-btn" id="clearAllFields">Clear All</button>
+          </div>
+        </div>
+
+        <div class="export-body">
+          <div class="field-list" id="fieldList"></div>
+
+          <div class="export-settings">
+            <h3>Export Settings</h3>
+            <div class="field-row">
+              <label>Format</label>
+              <select id="exportFormat">
+                <option value="xlsx">Excel (.xlsx)</option>
+                <option value="csv">CSV</option>
+                <option value="pdf">PDF</option>
+              </select>
+            </div>
+            <div class="toggle-row"><label class="toggle"><input type="checkbox" checked id="optHeader"><span></span></label>Include header row</div>
+            <div class="toggle-row"><label class="toggle"><input type="checkbox" id="optCompress"><span></span></label>Compress file</div>
+            <div class="toggle-row"><label class="toggle"><input type="checkbox" checked id="optDedupe"><span></span></label>Remove duplicate records</div>
+            <div class="toggle-row"><label class="toggle"><input type="checkbox" id="optPassword"><span></span></label>Password protect</div>
+            <div class="toggle-row"><label class="toggle"><input type="checkbox" id="optEmpty"><span></span></label>Include empty fields</div>
+
+            <div class="export-summary">
+              <div class="summary-row"><span>Records selected</span><strong id="sumRecords">0</strong></div>
+              <div class="summary-row"><span>Columns selected</span><strong id="sumColumns">0</strong></div>
+              <div class="summary-row"><span>Estimated file size</span><strong id="sumSize">0 KB</strong></div>
+              <div class="summary-row"><span>Estimated download time</span><strong id="sumTime">&lt;1s</strong></div>
+            </div>
+
+            <div class="export-buttons">
+              <button class="btn btn-ghost" id="previewExportBtn"><i data-lucide="eye"></i>Preview Export</button>
+              <button class="btn btn-primary" id="generateExportBtn"><i data-lucide="file-check-2"></i>Generate Export</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spreadsheet preview -->
+      <section class="card preview-card">
+        <div class="card-header">
+          <div>
+            <h2>Live Spreadsheet Preview</h2>
+            <p class="muted">First 10 records with your selected columns, formatted as they'll export</p>
+          </div>
+          <span class="sheet-tag"><i data-lucide="table-2"></i>export_preview.xlsx</span>
+        </div>
+        <div class="sheet-scroll">
+          <table id="sheetPreview"></table>
+        </div>
+      </section>
+
+      </div>
+      <!-- /page-depository -->
+
+    </div>
+
+    <footer class="footer">
+      <p>© 2026 Notelac Technologies Pvt. Ltd. — Secure Data Export Platform</p>
+    </footer>
+  </div>
+</div>
+
+<!-- Participant Drawer -->
+<div class="drawer-overlay" id="drawerOverlay">
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <button class="icon-btn" id="drawerClose"><i data-lucide="x"></i></button>
+      <div class="drawer-actions">
+        <button class="btn btn-ghost btn-sm"><i data-lucide="pencil"></i>Edit</button>
+        <button class="btn btn-ghost btn-sm"><i data-lucide="download"></i>Download</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
