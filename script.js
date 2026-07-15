@@ -110,7 +110,6 @@ const PRIMARY_FILTERS = [
   {key:"category", label:"Category", type:"select", options:CATEGORIES},
   {key:"bib", label:"Bib Number", type:"text", placeholder:"e.g. 1042"},
   {key:"name", label:"Participant Name", type:"text", placeholder:"Search name…"},
-  {key:"payment", label:"Payment Status", type:"select", options:["Paid","Pending","Failed"]},
   {key:"status", label:"Registration Status", type:"select", options:["Confirmed","Pending","Cancelled"]},
   {key:"rfid", label:"RFID Number", type:"text", placeholder:"e.g. RF-20114"},
 ];
@@ -555,13 +554,10 @@ function animateCounters(){
 // ---------- Nav / Page Router ----------
 const pageRenderers = {
   dashboard: renderDashboardPage,
-  import: renderImportPage,
   "export-history": renderExportHistoryPage,
   "saved-filters": renderSavedFiltersPage,
   users: renderUsersPage,
-  reports: renderReportsPage,
-  settings: renderSettingsPage,
-  help: renderHelpPage
+  settings: renderSettingsPage
 };
 const renderedPages = new Set();
 
@@ -603,9 +599,6 @@ function renderDashboardPage(){
   const genderCounts = {Male:0, Female:0};
   ALL_RECORDS.forEach(r=> genderCounts[r.gender]++);
   const genderTotal = genderCounts.Male + genderCounts.Female;
-
-  const paymentCounts = {Paid:0, Pending:0, Failed:0};
-  ALL_RECORDS.forEach(r=> paymentCounts[r.payment]++);
 
   const ACTIVITIES = [
     {icon:"user-plus", color:"blue", text:`<strong>Aarav Sharma</strong> registered for Pune Marathon 2026`, time:"2 minutes ago"},
@@ -654,15 +647,12 @@ function renderDashboardPage(){
       </div>
     </section>
 
-    <section class="grid-3">
-      <div class="quick-action" style="grid-column:span 1;cursor:pointer" data-goto="depository">
+    <section class="grid-2">
+      <div class="quick-action" style="cursor:pointer" data-goto="depository">
         <div class="qa-icon"><i data-lucide="search"></i></div><strong>Search Depository</strong><span>Find any participant instantly</span>
       </div>
-      <div class="quick-action" style="cursor:pointer" data-goto="import">
-        <div class="qa-icon"><i data-lucide="upload"></i></div><strong>Import Data</strong><span>Upload a new CSV or Excel batch</span>
-      </div>
-      <div class="quick-action" style="cursor:pointer" data-goto="reports">
-        <div class="qa-icon"><i data-lucide="bar-chart-3"></i></div><strong>View Reports</strong><span>Registration & revenue insights</span>
+      <div class="quick-action" style="cursor:pointer" data-goto="export-history">
+        <div class="qa-icon"><i data-lucide="download"></i></div><strong>Export History</strong><span>Track and re-download past exports</span>
       </div>
     </section>
 
@@ -692,12 +682,6 @@ function renderDashboardPage(){
             <div class="legend-row"><span class="legend-dot" style="background:var(--accent)"></span>Male<strong>${Math.round(genderCounts.Male/genderTotal*100)}%</strong></div>
             <div class="legend-row"><span class="legend-dot" style="background:var(--border)"></span>Female<strong>${Math.round(genderCounts.Female/genderTotal*100)}%</strong></div>
           </div>
-        </div>
-        <div class="card-header" style="margin-top:20px;margin-bottom:10px"><div><h2 style="font-size:13px">Payment Status</h2></div></div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <div class="summary-row"><span>Paid</span><strong style="color:var(--green)">${paymentCounts.Paid}</strong></div>
-          <div class="summary-row"><span>Pending</span><strong style="color:var(--amber)">${paymentCounts.Pending}</strong></div>
-          <div class="summary-row"><span>Failed</span><strong style="color:var(--red)">${paymentCounts.Failed}</strong></div>
         </div>
       </div>
     </section>
@@ -732,86 +716,6 @@ function renderDashboardPage(){
   document.querySelectorAll("[data-goto]").forEach(el=>{
     el.addEventListener("click", ()=> goToPage(el.dataset.goto));
   });
-  lucide.createIcons();
-}
-
-// ---------- Import Data ----------
-const IMPORT_HISTORY = [
-  {id:"IMP-3391", file:"pune_marathon_batch7.xlsx", rows:842, status:"Completed", date:"2026-07-11", user:"Suraj Moon"},
-  {id:"IMP-3388", file:"mumbai_half_walkins.csv", rows:156, status:"Completed", date:"2026-07-09", user:"Neha Gupta"},
-  {id:"IMP-3379", file:"bangalore_10k_partner.csv", rows:2103, status:"Completed", date:"2026-07-05", user:"Rahul Verma"},
-  {id:"IMP-3364", file:"delhi_ultra_early.xlsx", rows:410, status:"Failed", date:"2026-06-29", user:"Suraj Moon"},
-  {id:"IMP-3350", file:"hyderabad_tri_series.csv", rows:988, status:"Completed", date:"2026-06-21", user:"Nikhil Rao"},
-];
-function renderImportPage(){
-  document.getElementById("page-import").innerHTML = `
-    <section class="two-col">
-      <div class="card">
-        <div class="card-header"><div><h2>Upload File</h2><p class="muted">CSV or Excel, up to 50,000 rows per file</p></div></div>
-
-        <div class="import-steps">
-          <div class="import-step is-active"><div class="step-num">1</div><span>Upload</span></div>
-          <div class="step-line"></div>
-          <div class="import-step"><div class="step-num">2</div><span>Map Fields</span></div>
-          <div class="step-line"></div>
-          <div class="import-step"><div class="step-num">3</div><span>Review</span></div>
-        </div>
-
-        <div class="dropzone" id="importDropzone" style="margin-top:16px">
-          <div class="dz-icon"><i data-lucide="upload-cloud"></i></div>
-          <h3>Drag & drop your file here</h3>
-          <p>or click below to browse — .csv, .xlsx up to 25MB</p>
-          <button class="btn btn-primary" id="browseFileBtn"><i data-lucide="folder-open"></i>Browse Files</button>
-        </div>
-
-        <div class="export-field-actions" style="margin-top:18px;justify-content:flex-start;gap:20px">
-          <div class="toggle-row"><label class="toggle"><input type="checkbox" checked><span></span></label>Skip duplicate bib numbers</div>
-          <div class="toggle-row"><label class="toggle"><input type="checkbox" checked><span></span></label>Auto-detect column headers</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><div><h2>Import Guidelines</h2></div></div>
-        <div class="activity-feed">
-          <div class="activity-item"><div class="activity-icon icon-blue"><i data-lucide="file-spreadsheet"></i></div>
-            <div class="activity-body"><div class="activity-text">First row must contain column headers</div></div></div>
-          <div class="activity-item"><div class="activity-icon icon-green"><i data-lucide="check-circle-2"></i></div>
-            <div class="activity-body"><div class="activity-text">Bib numbers and RFID tags should be unique</div></div></div>
-          <div class="activity-item"><div class="activity-icon icon-amber"><i data-lucide="calendar"></i></div>
-            <div class="activity-body"><div class="activity-text">Dates must use YYYY-MM-DD format</div></div></div>
-          <div class="activity-item"><div class="activity-icon icon-violet"><i data-lucide="download"></i></div>
-            <div class="activity-body"><div class="activity-text"><a class="link-btn" style="display:inline-flex" href="#">Download sample template</a></div></div></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">
-        <div><h2>Import History</h2><p class="muted">Recent batches uploaded to the depository</p></div>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>Import ID</th><th>File</th><th>Rows</th><th>Uploaded By</th><th>Date</th><th>Status</th></tr></thead>
-          <tbody>
-            ${IMPORT_HISTORY.map(r=>`
-              <tr>
-                <td><span class="mono-tag">${r.id}</span></td>
-                <td>${r.file}</td>
-                <td>${r.rows.toLocaleString()}</td>
-                <td>${r.user}</td>
-                <td>${r.date}</td>
-                <td><span class="status-pill ${r.status==="Completed"?"status-paid":"status-failed"}">${r.status}</span></td>
-              </tr>`).join("")}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  `;
-  const dz = document.getElementById("importDropzone");
-  ["dragenter","dragover"].forEach(evt=> dz.addEventListener(evt, e=>{ e.preventDefault(); dz.classList.add("is-drag"); }));
-  ["dragleave","drop"].forEach(evt=> dz.addEventListener(evt, e=>{ e.preventDefault(); dz.classList.remove("is-drag"); }));
-  dz.addEventListener("drop", ()=> showToast("File received — mapping preview coming up"));
-  document.getElementById("browseFileBtn").addEventListener("click", ()=> showToast("File picker would open here"));
   lucide.createIcons();
 }
 
@@ -975,61 +879,6 @@ function renderUsersPage(){
   lucide.createIcons();
 }
 
-// ---------- Reports ----------
-function renderReportsPage(){
-  const eventCounts = {};
-  ALL_RECORDS.forEach(r=> eventCounts[r.event] = (eventCounts[r.event]||0)+1);
-  const rows = Object.entries(eventCounts).sort((a,b)=>b[1]-a[1]);
-  const maxCount = Math.max(...rows.map(r=>r[1]));
-  const revenue = ALL_RECORDS.filter(r=>r.payment==="Paid").reduce((s,r)=> s + Number(r.amountPaid.replace(/[^\d]/g,"")||0), 0);
-
-  const REPORT_TEMPLATES = [
-    {icon:"users", name:"Registration Summary", desc:"Participant counts by event, category & city"},
-    {icon:"indian-rupee", name:"Revenue Report", desc:"Payment totals, refunds and coupon usage"},
-    {icon:"radio", name:"RFID Assignment", desc:"Chip allocation status across events"},
-    {icon:"trending-up", name:"Growth Trend", desc:"Day-over-day registration velocity"},
-  ];
-
-  document.getElementById("page-reports").innerHTML = `
-    <section class="stats-grid">
-      <div class="stat-card"><div class="stat-top"><div class="stat-icon icon-blue"><i data-lucide="users"></i></div></div>
-        <div class="stat-number">${ALL_RECORDS.length.toLocaleString()}</div><div class="stat-label">Sample Records Analyzed</div></div>
-      <div class="stat-card"><div class="stat-top"><div class="stat-icon icon-green"><i data-lucide="indian-rupee"></i></div></div>
-        <div class="stat-number">₹${revenue.toLocaleString()}</div><div class="stat-label">Revenue (Paid)</div></div>
-      <div class="stat-card"><div class="stat-top"><div class="stat-icon icon-amber"><i data-lucide="percent"></i></div></div>
-        <div class="stat-number">${Math.round(ALL_RECORDS.filter(r=>r.payment==="Paid").length/ALL_RECORDS.length*100)}%</div><div class="stat-label">Payment Success Rate</div></div>
-      <div class="stat-card"><div class="stat-top"><div class="stat-icon icon-violet"><i data-lucide="flag"></i></div></div>
-        <div class="stat-number">${rows.length}</div><div class="stat-label">Active Events</div></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header"><div><h2>Report Templates</h2><p class="muted">Generate a ready-made report in one click</p></div></div>
-      <div class="grid-3">
-        ${REPORT_TEMPLATES.map(t=>`
-          <div class="quick-action gen-report-btn" style="cursor:pointer">
-            <div class="qa-icon"><i data-lucide="${t.icon}"></i></div>
-            <strong>${t.name}</strong><span>${t.desc}</span>
-          </div>`).join("")}
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-header"><div><h2>Registrations per Event</h2><p class="muted">Full breakdown, sample dataset</p></div></div>
-      <div style="display:flex;flex-direction:column;gap:12px">
-        ${rows.map(([name,count])=>`
-          <div>
-            <div class="summary-row" style="margin-bottom:5px"><span>${name}</span><strong>${count}</strong></div>
-            <div class="progress-track"><div class="progress-fill" style="width:${(count/maxCount*100).toFixed(0)}%"></div></div>
-          </div>`).join("")}
-      </div>
-    </section>
-  `;
-  document.querySelectorAll(".gen-report-btn").forEach(btn=>{
-    btn.addEventListener("click", ()=> showToast("Report generated — check Export History"));
-  });
-  lucide.createIcons();
-}
-
 // ---------- Settings ----------
 function renderSettingsPage(){
   document.getElementById("page-settings").innerHTML = `
@@ -1093,46 +942,6 @@ function renderSettingsPage(){
   });
   document.getElementById("saveProfileBtn").addEventListener("click", ()=> showToast("Profile updated"));
   document.getElementById("genApiKeyBtn").addEventListener("click", ()=> showToast("New API key generated"));
-  lucide.createIcons();
-}
-
-// ---------- Help ----------
-const FAQS = [
-  {q:"How do I export only paid registrations?", a:"Go to Data Depository, use the Payment Status filter to select \"Paid\", then click Search Data followed by Export Current Filter."},
-  {q:"Can I schedule recurring exports?", a:"Not yet in this build — recurring/scheduled exports are on the roadmap. For now, exports are generated on demand from the Data Depository or Reports page."},
-  {q:"What file formats are supported for import?", a:"CSV and Excel (.xlsx) files up to 25MB and 50,000 rows per file are supported."},
-  {q:"How long are exported files kept?", a:"Exported files remain downloadable from Export History for 7 days before they expire."},
-  {q:"Who can invite new team members?", a:"Only users with the Owner or Admin role can invite new team members from the User Management page."},
-];
-function renderHelpPage(){
-  document.getElementById("page-help").innerHTML = `
-    <section class="card">
-      <div class="card-header"><div><h2>How can we help?</h2><p class="muted">Search docs, browse FAQs or reach the Notelac team</p></div></div>
-      <div class="global-search" style="width:100%;max-width:520px">
-        <i data-lucide="search"></i><input type="text" placeholder="Search help articles…">
-      </div>
-    </section>
-
-    <section class="help-cards">
-      <div class="help-card"><div class="hc-icon"><i data-lucide="book-open"></i></div><h4>Documentation</h4><p>Guides for import, export & filters</p></div>
-      <div class="help-card"><div class="hc-icon"><i data-lucide="message-circle"></i></div><h4>Live Chat</h4><p>Chat with the Notelac support team</p></div>
-      <div class="help-card"><div class="hc-icon"><i data-lucide="mail"></i></div><h4>Email Support</h4><p>support@notelac.com · replies within 24h</p></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header"><div><h2>Frequently Asked Questions</h2></div></div>
-      <div id="faqList">
-        ${FAQS.map((f,i)=>`
-          <div class="faq-item${i===0?" is-open":""}">
-            <div class="faq-q"><span>${f.q}</span><i data-lucide="chevron-down"></i></div>
-            <div class="faq-a">${f.a}</div>
-          </div>`).join("")}
-      </div>
-    </section>
-  `;
-  document.querySelectorAll("#faqList .faq-q").forEach(q=>{
-    q.addEventListener("click", ()=> q.closest(".faq-item").classList.toggle("is-open"));
-  });
   lucide.createIcons();
 }
 
